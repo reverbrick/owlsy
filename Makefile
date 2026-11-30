@@ -8,7 +8,7 @@ endif
 .PHONY: clean
 
 # To avoid problems on case insensitive filesystems, mark all targets named the same as a directory as phony
-.PHONY: alchemist wizard magus lich owlpedal quadfm player prism effectsbox noctua biosignals daisypatch bluemchen midibootdaisy witch midiboot tesseract genius
+.PHONY: alchemist wizard magus lich owlpedal quadfm player prism effectsbox noctua biosignals daisypatch bluemchen guitarpedal1590b midibootdaisy witch midiboot tesseract genius
 
 export OPENWARE CONFIG
 
@@ -65,6 +65,9 @@ daisypatch: ## build DaisyPatch project
 bluemchen: ## build Bluemchen project
 	@$(MAKE) -C Bluemchen all
 
+guitarpedal1590b: ## build GuitarPedal1590b project and SysEx
+	@$(MAKE) -C GuitarPedal1590b all sysex
+
 midibootdaisy: ## build MidiBootDaisy project
 	@$(MAKE) -C MidiBootDaisy all
 
@@ -87,6 +90,7 @@ clean: ## remove generated files
 	@$(MAKE) -C MidiBootDaisy clean	
 	@$(MAKE) -C DaisyPatch clean
 	@$(MAKE) -C Bluemchen clean
+	@$(MAKE) -C GuitarPedal1590b clean
 
 docs: ## generate HTML documentation
 	@doxygen Doxyfile

@@ -1,3 +1,10 @@
+# Owlsy for Daisy Seed GuitarPedal1590b
+
+Fork of [antisvin/OpenWare_Owlsy](https://github.com/antisvin/OpenWare_Owlsy) `owlsy-v25.0.0` with a
+`GuitarPedal1590b` target for a Daisy Seed Rev 5 in the bkshepherd GuitarPedal1590b PCB:
+stereo audio + dynamically loaded OWL patches over USB MIDI. See
+[GuitarPedal1590b/README.md](GuitarPedal1590b/README.md) for hardware notes, build, upload and recovery.
+
 # OpenWare
 Firmware for OWL devices
 
