@@ -17,10 +17,15 @@ Verified on hardware:
 - [x] Patch storage reported correctly (7680 KiB QSPI storage)
 - [x] `Error 0xa0 uart error` no longer appears
 - [x] Sine oscillator patch: audible output
-- [x] Stereo passthrough patch: audio in → out
+- [x] Passthrough patch: audio in → out (one output only — see stereo results below)
+- [x] Stereo inputs: independent L/R into the patch
+- [ ] Stereo outputs: **only Tip works and carries patch-RIGHT; Ring is silent** — open, see [STATUS.md](STATUS.md)
 - [x] Active patch replaced over USB without reflashing
 
 Not implemented yet: knobs, footswitches, LEDs, hardware (DIN/TRS) MIDI.
+
+Current investigation state, hardware signal paths, test results and known defects:
+**[STATUS.md](STATUS.md)**.
 
 ## What is enabled / disabled
 
