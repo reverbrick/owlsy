@@ -122,6 +122,54 @@ ioreg -p IOUSB -l -w0 | grep '"USB Product Name" = "OWL'
   bootloader). D28 is unused on this PCB.
 - Reflash `Bluemchen/Build/Bluemchen.syx` (unmodified v25.0.0 build) to return to stock Owlsy.
 
+## USB MIDI testing
+
+USB MIDI note input is verified on hardware: Note On/Off reach patches through both firmware
+delivery paths (registered `processMidi()` callback via `MidiReceiver::receive()`, and the legacy
+note → `buttonChanged(MIDI_NOTE_BUTTON + note)` path), from macOS CoreMIDI and from the OWL Patch
+Library editor's virtual keyboard, with balanced on/off counts and no stuck notes, also after
+replacing the running patch.
+
+**Check the output channel before suspecting MIDI.** Some library patches write only one channel;
+e.g. *Midi Test Tone* generates its sine on `LEFT_CHANNEL` only, and with OWL's in-place audio
+buffers the right output then just carries the right input. Monitoring with a mono cable that
+picks up the right channel makes such a patch silent even though MIDI works.
+(`settings.audio_codec_swaplr` / config key `SW` is stored but not applied by `Codec.cpp`, so it
+cannot be used to swap channels.)
+
+Tools:
+
+- [`Tools/midiprobe.c`](../Tools/midiprobe.c) — CoreMIDI send/listen probe (macOS, no deps):
+
+  ```bash
+  cc -O2 Tools/midiprobe.c -framework CoreMIDI -framework CoreFoundation -o midiprobe
+  ./midiprobe -l                                            # sources/destinations
+  ./midiprobe -d OWL- send B0 43 20 wait 300                # firmware version
+  ./midiprobe -d OWL- send B0 43 01 wait 400                # patch names (slot 0 = running)
+  ./midiprobe -d OWL- send B0 43 24 wait 300                # CPU / memory
+  ./midiprobe -d OWL- send B0 43 22 wait 300                # patch debug message
+  ./midiprobe -d OWL- send 90 3C 64 wait 1000 send 80 3C 00 # note C4 for 1 s
+  ```
+
+  (In zsh, build step lists in a variable with `${=VAR}` or run from bash; zsh does not word-split.)
+
+- [`Tools/MidiDiag/MidiDiagPatch.hpp`](../Tools/MidiDiag/MidiDiagPatch.hpp) — diagnostic patch that
+  counts notes per delivery path and reports `cb/bt <on*10000+off*100+other> <btnOn*100+btnOff>
+  <lastNote>` as the debug message (`CC 67 = 0x22`). Notes 60–71 sound on both channels, < 60 on
+  LEFT only, ≥ 72 on RIGHT only (identifies which channel an output carries).
+  Build with [OwlProgram](https://github.com/RebelTechnology/OwlProgram) (submodules not needed)
+  and run from RAM without storing:
+
+  ```bash
+  cd OwlProgram
+  gmake PLATFORM=OWL3 libs          # web/emscripten errors can be ignored; ARM libs are built
+  rm -f Build/PatchProgram.o        # force rebuild after editing the patch header
+  gmake PLATFORM=OWL3 PATCHSOURCE=../owlsy/Tools/MidiDiag PATCHNAME=MidiDiag patch
+  python3 -I ../owlsy/Tools/owl_sysex.py -noflash -in Build/patch.bin -save MidiDiag.syx
+  printf '\xF0\x7D\x52\x12\xF7' >> MidiDiag.syx     # SYSEX_FIRMWARE_RUN
+  syxsend -d OWL- MidiDiag.syx                      # to the running firmware, not OWL-BOOT
+  ```
+
 ## Next steps
 
 - Knobs D15–D18 via ADC1 (re-enable `USE_ADC` with the pedal's channel list)
